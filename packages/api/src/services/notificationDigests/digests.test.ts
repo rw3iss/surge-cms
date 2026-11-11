@@ -37,10 +37,11 @@ describe('digest grouping', () => {
         const refs = new Map([['#1', 'x:1',], ['#2', 'x:2',],],);
         const o = cleanOverview({
             headline: 'Two tips', priorities: [{ ref: '#2', why: 'Check' }, { ref: '#9', why: 'nope' }, { ref: '2', why: 'dup' },],
-            groups: [{ key: 'form:tips', summary: 'Tips about X' }, { key: 'bogus', summary: 'x' },],
+            groups: [{ key: 'form:tips', summary: 'Tips about X; two (#14, #15) look like duplicates' }, { key: 'bogus', summary: 'x' },],
         }, refs, new Set(['form:tips',],),);
         expect(o?.priorities,).toEqual([{ key: 'x:2', why: 'Check', },],);
         expect([...o!.groups.keys(),],).toEqual(['form:tips',],);
+        expect(o!.groups.get('form:tips',),).toBe('Tips about X; two look like duplicates',);
     },);
 },);
 

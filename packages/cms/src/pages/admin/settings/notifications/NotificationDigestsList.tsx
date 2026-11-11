@@ -48,10 +48,15 @@ const GenerateModal: Component<{ onClose: () => void; onDone: (id: string,) => v
         setTo(localDay(new Date(n.to,),),);
     },);
 
-    const days = () => {
+    /** "7 days" / "5 hours" / "12 minutes" — the default period's length. */
+    const span = () => {
         const n = next();
-        if (!n) return null;
-        return Math.max(1, Math.round((Date.parse(n.to,) - Date.parse(n.from,)) / 86_400_000,),);
+        if (!n) return '';
+        const ms = Date.parse(n.to,) - Date.parse(n.from,);
+        const unit = (v: number, w: string,) => `${v} ${w}${v === 1 ? '' : 's'}`;
+        if (ms >= 86_400_000) return unit(Math.round(ms / 86_400_000,), 'day',);
+        if (ms >= 3_600_000) return unit(Math.round(ms / 3_600_000,), 'hour',);
+        return unit(Math.max(1, Math.round(ms / 60_000,),), 'minute',);
     };
 
     const run = async () => {
@@ -83,7 +88,7 @@ const GenerateModal: Component<{ onClose: () => void; onDone: (id: string,) => v
                 <Show when={next()} fallback={<p class="form-help-muted">{next.error ? (next.error as Error).message : 'Checking what is new…'}</p>}>
                     {(n,) => (
                         <p class="notif-digests__explain">
-                            By default the digest covers the <strong>last {days()} day{days() === 1 ? '' : 's'}</strong>
+                            By default the digest covers the <strong>last {span()}</strong>
                             {n().previousId ? ' — everything since the previous digest' : ' — no digest yet, so one period of the schedule'}:
                             {' '}<strong>{rangeLabel(n().from, n().to,)}</strong>. That is {n().counts.forms} form submission{n().counts.forms === 1 ? '' : 's'},
                             {' '}{n().counts.messages} contact message{n().counts.messages === 1 ? '' : 's'} and {n().counts.notifications} other

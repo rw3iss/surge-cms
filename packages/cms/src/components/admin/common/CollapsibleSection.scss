@@ -9,7 +9,18 @@
     gap: $spacing-md;
   }
 
-  &__heading { min-width: 0; }
+  &__heading {
+    min-width: 0;
+
+    > h2 {
+      margin: 0;
+      font-size: $font-size-lg;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    > p { margin: 4px 0 0; }
+  }
 
   &__toggle {
     display: inline-flex;

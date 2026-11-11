@@ -60,7 +60,7 @@ const pill = (p: number,) => {
 function itemHtml(i: NotificationDigestItem, origin: string, why?: string,): string {
     const link = absUrl(i.url, origin,);
     const meta = [i.category, i.from, fmtDay(i.at,),].filter(Boolean,).map((x,) => esc(String(x,),),).join(' · ',);
-    const actions = (why ? [why,] : i.actions).map((a,) => `<div style="color:${TEXT};font-size:13px;margin-top:2px">→ ${esc(a,)}</div>`,).join('',);
+    const actions = (why ? [why,] : why === '' ? [] : i.actions).map((a,) => `<div style="color:${TEXT};font-size:13px;margin-top:2px">→ ${esc(a,)}</div>`,).join('',);
     return `<div style="padding:8px 0;border-top:1px solid ${BORDER}">`
         + `<div style="font-size:14px;line-height:1.45;color:${TEXT}">${i.priority >= 4 ? `${pill(i.priority,)} ` : ''}${esc(i.gist ?? i.excerpt,)}</div>`
         + actions

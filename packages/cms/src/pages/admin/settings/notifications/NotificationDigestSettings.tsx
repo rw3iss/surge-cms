@@ -157,13 +157,17 @@ const NotificationDigestSettingsView: Component = () => {
                             </div>
                         </FormField>
                     </Show>
-                    <Toggle checked={s().digest.messages} onChange={(v,) => setDigest({ messages: v, },)} label="Contact messages" hint="Spam is left out." />
-                    <Toggle
-                        checked={s().digest.notifications}
-                        onChange={(v,) => setDigest({ notifications: v, },)}
-                        label="Other notifications"
-                        hint="Every notification the site sends (new members, orders, comments, reports, …), grouped by type — whether or not anyone receives it."
-                    />
+                    <div>
+                        <Toggle checked={s().digest.messages} onChange={(v,) => setDigest({ messages: v, },)} label="Contact messages" hint="Spam is left out." />
+                    </div>
+                    <div>
+                        <Toggle
+                            checked={s().digest.notifications}
+                            onChange={(v,) => setDigest({ notifications: v, },)}
+                            label="Other notifications"
+                            hint="Every notification the site sends (new members, orders, comments, reports, …), grouped by type — whether or not anyone receives it."
+                        />
+                    </div>
                     <Show when={s().digest.notifications}>
                         <FormField label="Notification types" hint="None selected = every type.">
                             <div class="notif-digest-settings__toggles">

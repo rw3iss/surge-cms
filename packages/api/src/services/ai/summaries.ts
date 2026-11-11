@@ -88,7 +88,7 @@ export function cleanSummary(raw: unknown,): { gist: string; actions: string[]; 
     const gist = clip(o.gist ?? o.summary, 400,);
     if (!gist) return null;
     const actions = (Array.isArray(o.actions,) ? o.actions : typeof o.actions === 'string' ? [o.actions,] : [])
-        .map((a,) => clip(a, 200,),).filter(Boolean,).slice(0, 3,);
+        .map((a,) => clip(a, 200,),).filter(Boolean,).slice(0, 2,);
     const category = clip(o.category, 40,) || null;
     return { gist, actions, priority: clampPriority(o.priority,), category, };
 }
