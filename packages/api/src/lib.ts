@@ -34,6 +34,7 @@ import { initMerchandiseAnnounce, } from './services/shop/merchandiseAnnounceCro
 import { initAffiliatePayouts, } from './services/affiliates/cron';
 import { initContributorPayouts, } from './services/contributions/cron';
 import { initNotificationSweep, } from './services/notifications/cron';
+import { initNotificationDigestCron, } from './services/notificationDigests';
 import { initBackupCron, } from './services/backup/cron';
 import { initMailScheduleCron, } from './services/mail/scheduleCron';
 import { initEventReminderCron, } from './services/events/reminderCron';
@@ -161,6 +162,8 @@ async function bootRunningMode(
         // Contributor payouts on their schedule (no-op unless enabled in Posts → Settings → Contributions).
         initContributorPayouts();
         initNotificationSweep();
+        // Notification digests (Settings → Notifications → Digests): due check hourly.
+        initNotificationDigestCron();
         initBackupCron();
         // Sweeps due mailing-list schedules. No-ops when the feature is off.
         initMailScheduleCron();

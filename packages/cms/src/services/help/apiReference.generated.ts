@@ -623,6 +623,82 @@ export const API_MODULES: ApiModuleDoc[] = [
                     "cms.ai.updateSettings"
                 ],
                 "sdkStatus": "method"
+            },
+            {
+                "method": "GET",
+                "path": "/summaries/sources",
+                "absolutePath": "/api/v1/ai/summaries/sources",
+                "auth": "staff",
+                "summary": "The entity types that can be summarized on demand, with their fields.",
+                "sdk": [
+                    "cms.ai.summarySources"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "GET",
+                "path": "/summaries",
+                "absolutePath": "/api/v1/ai/summaries",
+                "auth": "staff",
+                "summary": "Stored AI summaries of entities (`entityType` + comma-separated `ids`, optional `field`).",
+                "input": {
+                    "query": [
+                        {
+                            "name": "entityType",
+                            "type": "string",
+                            "required": true
+                        },
+                        {
+                            "name": "ids",
+                            "type": "string",
+                            "required": true
+                        },
+                        {
+                            "name": "field",
+                            "type": "string",
+                            "required": false
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.ai.summaries"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "POST",
+                "path": "/summaries/summarize",
+                "absolutePath": "/api/v1/ai/summaries/summarize",
+                "auth": "staff",
+                "summary": "Summarize one entity's field(s) now (a current summary is reused unless `force`). Waits for the AI.",
+                "input": {
+                    "body": [
+                        {
+                            "name": "entityType",
+                            "type": "string",
+                            "required": true
+                        },
+                        {
+                            "name": "entityId",
+                            "type": "string",
+                            "required": true
+                        },
+                        {
+                            "name": "field",
+                            "type": "string",
+                            "required": false
+                        },
+                        {
+                            "name": "force",
+                            "type": "boolean",
+                            "required": false
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.ai.summarize"
+                ],
+                "sdkStatus": "method"
             }
         ]
     },
@@ -9866,6 +9942,205 @@ export const API_MODULES: ApiModuleDoc[] = [
                 },
                 "sdk": [
                     "cms.messages.remove"
+                ],
+                "sdkStatus": "method"
+            }
+        ]
+    },
+    {
+        "module": "notification-digests",
+        "mountPath": "/api/v1/notification-digests",
+        "routes": [
+            {
+                "method": "GET",
+                "path": "/settings",
+                "absolutePath": "/api/v1/notification-digests/settings",
+                "auth": "staff",
+                "summary": "Digest settings: schedule, sources, AI pool, email, retention.",
+                "sdk": [
+                    "cms.notificationDigests.settings"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "PUT",
+                "path": "/settings",
+                "absolutePath": "/api/v1/notification-digests/settings",
+                "auth": "staff",
+                "summary": "Update the digest settings (digest / email objects merge field by field).",
+                "input": {
+                    "body": [
+                        {
+                            "name": "digest",
+                            "type": "object",
+                            "required": false
+                        },
+                        {
+                            "name": "email",
+                            "type": "object",
+                            "required": false
+                        },
+                        {
+                            "name": "retentionDays",
+                            "type": "integer | null",
+                            "required": false
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.notificationDigests.updateSettings"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "GET",
+                "path": "/next-range",
+                "absolutePath": "/api/v1/notification-digests/next-range",
+                "auth": "staff",
+                "summary": "The period \"Generate now\" covers by default (since the previous digest) and how many items it holds.",
+                "sdk": [
+                    "cms.notificationDigests.nextRange"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "GET",
+                "path": "/",
+                "absolutePath": "/api/v1/notification-digests",
+                "auth": "staff",
+                "summary": "Stored notification digests, newest first (paginated).",
+                "input": {
+                    "query": [
+                        {
+                            "name": "page",
+                            "type": "integer",
+                            "required": false
+                        },
+                        {
+                            "name": "limit",
+                            "type": "integer",
+                            "required": false
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.notificationDigests.list"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "GET",
+                "path": "/:id",
+                "absolutePath": "/api/v1/notification-digests/:id",
+                "auth": "staff",
+                "summary": "One digest with its stored snapshot.",
+                "input": {
+                    "params": [
+                        {
+                            "name": "id",
+                            "type": "string<uuid>",
+                            "required": true
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.notificationDigests.digest"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "POST",
+                "path": "/",
+                "absolutePath": "/api/v1/notification-digests",
+                "auth": "staff",
+                "summary": "Generate a digest now (default: since the previous digest). Returns at once with status \"generating\" — poll it.",
+                "input": {
+                    "body": [
+                        {
+                            "name": "from",
+                            "type": "string",
+                            "required": false
+                        },
+                        {
+                            "name": "to",
+                            "type": "string",
+                            "required": false
+                        },
+                        {
+                            "name": "email",
+                            "type": "boolean",
+                            "required": false
+                        },
+                        {
+                            "name": "resummarize",
+                            "type": "boolean",
+                            "required": false
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.notificationDigests.generate"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "POST",
+                "path": "/:id/send",
+                "absolutePath": "/api/v1/notification-digests/:id/send",
+                "auth": "staff",
+                "summary": "Email a stored digest to the configured recipients.",
+                "input": {
+                    "params": [
+                        {
+                            "name": "id",
+                            "type": "string<uuid>",
+                            "required": true
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.notificationDigests.send"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "DELETE",
+                "path": "/:id",
+                "absolutePath": "/api/v1/notification-digests/:id",
+                "auth": "staff",
+                "summary": "Delete a stored digest (the summaries and source records are kept).",
+                "input": {
+                    "params": [
+                        {
+                            "name": "id",
+                            "type": "string<uuid>",
+                            "required": true
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.notificationDigests.remove"
+                ],
+                "sdkStatus": "method"
+            },
+            {
+                "method": "GET",
+                "path": "/:id/email",
+                "absolutePath": "/api/v1/notification-digests/:id/email",
+                "auth": "staff",
+                "summary": "The digest rendered as its email (HTML page).",
+                "raw": true,
+                "input": {
+                    "params": [
+                        {
+                            "name": "id",
+                            "type": "string<uuid>",
+                            "required": true
+                        }
+                    ]
+                },
+                "sdk": [
+                    "cms.notificationDigests.emailUrl"
                 ],
                 "sdkStatus": "method"
             }
@@ -19752,5 +20027,5 @@ export const API_MODULES: ApiModuleDoc[] = [
     }
 ];
 
-export const API_MODULE_COUNT = 63;
-export const API_ROUTE_COUNT = 685;
+export const API_MODULE_COUNT = 64;
+export const API_ROUTE_COUNT = 697;

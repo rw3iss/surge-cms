@@ -378,7 +378,7 @@ export async function submit(input: SubmitInput,): Promise<SubmitResult> {
                 { label: 'Edit form', url: `/admin/forms/${form.id}`, },
             ],
         },);
-        return { purpose: 'form_submission_admin', context: submissionContext, ...msg, };
+        return { purpose: 'form_submission_admin', context: submissionContext, ...msg, ...(submissionId ? { ref: { type: 'form_submission', id: submissionId, }, } : {}), };
     }, {
         purpose: 'form_submission_admin',
         context: { form: { title: form.title, slug: form.slug, }, },

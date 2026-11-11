@@ -99,6 +99,19 @@ pending job at once. A polled job keeps its session label (`model`) and JSON
 parsing: the plugin records `session` and `format` in the job meta. The
 Anthropic provider has no job to poll — over HTTP it is cut at the same 55 s.
 
+## Where server work runs (`ai/target.ts`) + summaries
+
+`askOnTarget(prompt, { pools: [...] })` picks the first preferred broker pool
+with an attached session, then the broker's default pool, then the Anthropic
+API — else a failed result saying which pool to start (`pickAiTarget` /
+`aiTarget`). Social analytics and notification digests both use it.
+
+`services/ai/summaries.ts` stores one "cliff notes" summary per (entity type,
+id, field) in `ai_summaries` and reuses it while the text is unchanged
+(`summarizeMany`, `registerSummarySource`, `summarizeEntity`; routes
+`/ai/summaries*`, SDK `cms.ai.summaries/summarize/summarySources`). Guide:
+[NOTIFICATION-DIGESTS.md](NOTIFICATION-DIGESTS.md) → Generic summaries.
+
 ## Secrets
 
 The Anthropic key is masked in `GET /ai/settings` (an echoed mask keeps it). The

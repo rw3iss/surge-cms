@@ -20,6 +20,15 @@ short form — `title`, `body`, `url` (the target) — used by in-app, desktop a
 SMS; `buildNotification` fills the short form (title, intro, first link).
 **Send test** per type: `POST /api/v1/notifications/test { type }`.
 
+## Notification log + digests
+
+Every `notify()` call is also written to `notification_events` (migration 217),
+whether or not anyone receives it; a message may carry `ref: { type, id }` (the
+record it is about). **Settings → Notifications → Digests** turns the log, form
+submissions and contact messages into AI "cliff notes" digests — see
+[NOTIFICATION-DIGESTS.md](NOTIFICATION-DIGESTS.md). The Notifications tab's
+sections (in-app, SMS provider, each type) fold, closed by default.
+
 ## In-app notifications
 
 - Table `user_notifications` (migration 195): one row per recipient — type, title, body, url, read_at, cleared_at.

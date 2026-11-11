@@ -1,0 +1,43 @@
+@use '../../../styles/variables' as *;
+
+// <CollapsibleSection>: an .admin-section whose title toggles its body.
+.admin-collapsible {
+  &__header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: $spacing-md;
+  }
+
+  &__heading { min-width: 0; }
+
+  &__toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: $spacing-sm;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover .admin-collapsible__arrow { color: var(--admin-text, #{$text-color}); }
+  }
+
+  &__arrow {
+    font-size: 0.8em;
+    color: var(--admin-text-muted, #{$text-light});
+  }
+
+  &__actions {
+    display: flex;
+    flex: 0 0 auto;
+    gap: $spacing-sm;
+  }
+
+  // The body's first row sits a row-gap below the header.
+  &__body { margin-top: $spacing-md; }
+  &__body[hidden] { display: none; }
+}

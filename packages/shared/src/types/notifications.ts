@@ -127,6 +127,11 @@ export const NOTIFICATION_TYPES: NotificationTypeMeta[] = [
         feature: 'social',
     },
     {
+        key: 'notification_digest',
+        label: 'Notification digest',
+        description: 'When a notification digest is ready (Settings → Notifications → Digests): AI cliff notes of form submissions, contact messages and other notifications. Email recipients here get the digest itself.',
+    },
+    {
         key: 'contribution_published',
         label: 'Contribution published',
         description: "When a contributor's post is approved and published (with the payout credited).",

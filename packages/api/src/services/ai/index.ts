@@ -14,6 +14,7 @@ import { getAiSettings, } from './settings';
 
 export { aiSettingsForAdmin, getAiSettings, setAiSettings, } from './settings';
 export { isDegenerateOutput, parseJsonLoose, } from './result';
+export { aiTarget, askOnTarget, pickAiTarget, type AiTarget, } from './target';
 
 async function providerFor(requested?: AiProviderKey,): Promise<AiProviderKey> {
     if (requested) {

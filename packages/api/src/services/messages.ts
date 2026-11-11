@@ -105,7 +105,7 @@ export async function submit(input: SubmitMessageInput,): Promise<ContactMessage
     void notifyWith('contact_message', async () => {
         const person = await notifyUser({ userId: input.userId ?? null, email: input.email, name: input.name, },);
         const who = personLabel(person, input.email,);
-        return buildNotification({
+        const msg = await buildNotification({
             title: 'New contact message',
             subject: `New contact message — ${input.subject || 'No subject'} (${who})`,
             intro: `${who} sent a message through the contact form.`,
@@ -120,6 +120,7 @@ export async function submit(input: SubmitMessageInput,): Promise<ContactMessage
                 ...(person?.adminUrl ? [{ label: 'View member', url: person.adminUrl, },] : []),
             ],
         },);
+        return { ...msg, ref: { type: 'contact_message', id: created.id, }, };
     }, {
         subject: `New contact message: ${input.subject || 'No Subject'}`,
         text: `From: ${input.name} (${input.email})\nSubject: ${input.subject || 'No Subject'}\n\n${input.message}`,

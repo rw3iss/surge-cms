@@ -258,6 +258,30 @@ export const CORE_PERMISSIONS: PermissionRegistration[] = [
         action: 'manage',
         defaultRoles: ADMIN,
     },
+    {
+        key: 'notifications.digests:view',
+        feature: 'core',
+        label: 'View notification digests',
+        description: 'Read notification digests (AI cliff notes of form submissions, contact messages and notifications) and their settings.',
+        action: 'read',
+        defaultRoles: ADMIN,
+    },
+    {
+        key: 'notifications.digests:manage',
+        feature: 'core',
+        label: 'Manage notification digests',
+        description: 'Generate, email and delete notification digests, and change the digest schedule, sources and recipients.',
+        action: 'manage',
+        defaultRoles: ADMIN,
+    },
+    {
+        key: 'ai.summaries:manage',
+        feature: 'core',
+        label: 'Read and make AI summaries',
+        description: 'Read the stored AI summaries of content (submissions, messages, notifications) and summarize a record again.',
+        action: 'manage',
+        defaultRoles: ADMIN,
+    },
     // Partner programs (affiliates, contributors): the member's own Partner
     // Program page + Stripe Connect account. Membership in a program is checked too.
     {

@@ -146,3 +146,6 @@ export interface AiJobQuery { wait?: number; }
 export type AiJobResponse = AiResult;
 
 export interface AiCommentBody { note: string; }
+
+// ─── Summaries (services/ai/summaries.ts; entity types in types/aiSummaries.ts) ───
+export type AiSummariesResponse = import('../../types/aiSummaries').AiSummary[];

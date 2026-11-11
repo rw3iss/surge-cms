@@ -32,6 +32,8 @@ export interface NotificationMessage {
     purpose?: string;
     /** Variables for the purpose template. Ignored without `purpose`. */
     context?: Record<string, unknown>;
+    /** The record this is about (`form_submission` + id, …) — lets digests link it and skip duplicates. */
+    ref?: { type: string; id: string; };
 }
 
 export interface NotificationChannel {

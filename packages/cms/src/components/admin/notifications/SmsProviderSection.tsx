@@ -8,6 +8,7 @@ import { createStore, } from 'solid-js/store';
 import type { SmsSettings, } from '@sitesurge/types';
 import { cms, } from '../../../services/cmsClient';
 import { useToast, } from '../../common/toast';
+import CollapsibleSection from '../common/CollapsibleSection';
 import { CommitInput, FormField, } from '../forms';
 import './notifications.scss';
 
@@ -57,11 +58,11 @@ const SmsProviderSection: Component<{ onSaved?: (configured: boolean,) => void; 
     };
 
     return (
-        <section class="admin-section notifications-sms">
-            <header class="admin-section__header">
-                <h2>SMS provider</h2>
-                <p class="form-help-muted">Send notifications as text messages. Twilio for now (AWS SNS later). Status: <strong>{s.configured ? 'ready' : 'not set up'}</strong>.</p>
-            </header>
+        <CollapsibleSection
+            class="notifications-sms"
+            title="SMS provider"
+            description={<>Send notifications as text messages. Twilio for now (AWS SNS later). Status: <strong>{s.configured ? 'ready' : 'not set up'}</strong>.</>}
+        >
             <div class="admin-form-row">
                 <FormField label="Provider">
                     <select value={s.provider} onChange={(e,) => setS('provider', e.currentTarget.value as SmsSettings['provider'],)}>
@@ -96,7 +97,7 @@ const SmsProviderSection: Component<{ onSaved?: (configured: boolean,) => void; 
                     </span>
                 </Show>
             </div>
-        </section>
+        </CollapsibleSection>
     );
 };
 

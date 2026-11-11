@@ -6,6 +6,7 @@
 import { createSignal, Show, type Component, } from 'solid-js';
 import { cms, } from '../../../services/cmsClient';
 import { useToast, } from '../../common/toast';
+import CollapsibleSection from '../common/CollapsibleSection';
 import Toggle from '../common/Toggle';
 import { CommitInput, FormField, } from '../forms';
 import UserRolePicker from './UserRolePicker';
@@ -62,12 +63,11 @@ const NotificationTypeCard: Component<Props> = (props,) => {
     };
 
     return (
-        <section class="admin-section notification-type">
-            <header class="admin-section__header notification-type__header">
-                <div>
-                    <h2>{props.label}</h2>
-                    <Show when={props.description}><p class="form-help-muted">{props.description}</p></Show>
-                </div>
+        <CollapsibleSection
+            class="notification-type"
+            title={props.label}
+            description={props.description}
+            actions={
                 <button
                     type="button"
                     class="ui-button ui-button--secondary ui-button--sm"
@@ -78,7 +78,8 @@ const NotificationTypeCard: Component<Props> = (props,) => {
                 >
                     {testing() ? 'Sending…' : 'Send test'}
                 </button>
-            </header>
+            }
+        >
 
             {/* Email */}
             <Toggle label="Email" checked={props.draft.email.enabled} onChange={(v,) => props.onPatch('email', { enabled: v, },)} />
@@ -136,7 +137,7 @@ const NotificationTypeCard: Component<Props> = (props,) => {
                     />
                 </Show>
             </Show>
-        </section>
+        </CollapsibleSection>
     );
 };
 

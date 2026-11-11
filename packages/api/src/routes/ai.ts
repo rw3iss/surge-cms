@@ -10,10 +10,15 @@ import type {
     AiQueryBody,
     AiSessionsQuery,
     AiSettingsBody,
+    AiSummariesQuery,
+    AiSummarizeBody,
     AssertCompatible,
 } from '@sitesurge/types';
 import { defineRoute, } from '../api/defineRoute';
 import * as ai from '../services/ai';
+import * as summaries from '../services/ai/summaries';
+// Registers the digest summary sources (form submissions, contact messages, notifications).
+import '../services/notificationDigests';
 import { viewerOf, } from '../services/discussions';
 import * as permissions from '../services/permissions';
 
@@ -87,6 +92,26 @@ const allow = (key: 'ai:use' | 'ai:manage',) => async (user: Viewer, apiKey?: un
     await permissions.requirePermission(viewerOf(user,), key,);
 };
 const use = allow('ai:use',);
+/** Summaries carry visitor content (PII): `ai.summaries:manage` (admin by default); making one also needs `ai:use`. */
+const summariesAllowed = async (user: Viewer, apiKey: unknown, make: boolean,): Promise<void> => {
+    if (apiKey && !user?.id) return;
+    await permissions.requirePermission(viewerOf(user,), 'ai.summaries:manage',);
+    if (make) await permissions.requirePermission(viewerOf(user,), 'ai:use',);
+};
+
+const entityKey = z.string().regex(/^[a-z][a-z0-9_.-]{0,63}$/,);
+const summariesQuery = z.object({
+    entityType: entityKey,
+    ids: z.string().min(1,).max(4000,),
+    field: entityKey.optional(),
+},);
+type _AssertSummaries = AssertCompatible<z.infer<typeof summariesQuery>, AiSummariesQuery>;
+const summarizeBody = z.object({
+    entityType: entityKey,
+    entityId: z.string().min(1,).max(200,),
+    field: entityKey.optional(),
+    force: z.boolean().optional(),
+},) satisfies z.ZodType<AiSummarizeBody>;
 const manage = allow('ai:manage',);
 
 export const aiRoutes = [
@@ -176,6 +201,34 @@ export const aiRoutes = [
         handler: async ({ body, user, apiKey, },) => {
             await manage(user, apiKey,);
             return ai.setAiSettings(body, user?.id ?? null,);
+        },
+    },),
+    // ─── Summaries (services/ai/summaries.ts) ───
+    defineRoute({
+        method: 'get', path: '/summaries/sources', auth: 'staff',
+        summary: 'The entity types that can be summarized on demand, with their fields.',
+        handler: async ({ user, apiKey, },) => {
+            await summariesAllowed(user, apiKey, false,);
+            return summaries.listSummarySources();
+        },
+    },),
+    defineRoute({
+        method: 'get', path: '/summaries', auth: 'staff',
+        summary: 'Stored AI summaries of entities (`entityType` + comma-separated `ids`, optional `field`).',
+        input: { query: summariesQuery, },
+        handler: async ({ query, user, apiKey, },) => {
+            await summariesAllowed(user, apiKey, false,);
+            const ids = [...new Set(query.ids.split(',',).map((x,) => x.trim(),).filter(Boolean,),),].slice(0, 200,);
+            return summaries.getSummaries(query.entityType, ids, query.field,);
+        },
+    },),
+    defineRoute({
+        method: 'post', path: '/summaries/summarize', auth: 'staff',
+        summary: 'Summarize one entity\'s field(s) now (a current summary is reused unless `force`). Waits for the AI.',
+        input: { body: summarizeBody, },
+        handler: async ({ body, user, apiKey, },) => {
+            await summariesAllowed(user, apiKey, true,);
+            return summaries.summarizeEntity(body.entityType, body.entityId, { field: body.field, force: body.force, },);
         },
     },),
 ];

@@ -84,3 +84,4 @@ export * from './routes/forum';
 export * from './routes/gallery';
 export * from './routes/members';
 export * from './routes/socialAnalytics';
+export * from './routes/notificationDigests';

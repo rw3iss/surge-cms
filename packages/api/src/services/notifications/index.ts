@@ -14,11 +14,13 @@ import type { NotificationChannelId, NotificationSettings, } from '@sitesurge/ty
 import { query, } from '../../db';
 import { logger, } from '../../utils/logger';
 import { CHANNELS, shortForm, type NotificationMessage, } from './channels';
+import { logEvent, } from './events';
 import * as inApp from './inApp';
 import * as push from './push';
 import { getNotificationOptions, } from './options';
 
 export type { NotificationMessage, } from './channels';
+export { eventsBetween, eventsByIds, logEvent, messageText, sweepEvents, } from './events';
 export {
     absoluteUrl, buildNotification, formatDay, notifyUser, personLabel, renderNotification, siteBaseUrl, subscriptionStatusLabel,
 } from './format';
@@ -68,6 +70,8 @@ export async function getNotificationSettings(): Promise<NotificationSettings> {
  * NEVER throws.
  */
 export async function notify(typeKey: string, msg: NotificationMessage, opts: { skipChannels?: NotificationChannelId[]; } = {},): Promise<void> {
+    // Every notification is logged (notification digests read the log), recipients or not.
+    await logEvent(typeKey, msg,);
     try {
         const settings = await getNotificationSettings();
         const typeConfig = settings[typeKey];
@@ -127,8 +131,8 @@ export async function notifyWith(
 ): Promise<void> {
     let msg: NotificationMessage | undefined;
     try {
-        // Skip the lookups when nobody receives this type.
-        if (!await hasRecipients(typeKey,)) return;
+        // Built even when nobody receives this type: notify() logs every
+        // notification for the notification digests.
         msg = await build();
     } catch (err) {
         logger.error('Notification build failed', { error: err, type: typeKey, },);

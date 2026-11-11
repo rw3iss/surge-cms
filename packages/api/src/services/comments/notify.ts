@@ -18,7 +18,7 @@ import { onDiscussionEvent, type DiscussionEvent, } from '../discussions/events'
 import { targetSummaries, } from '../discussions/moderation';
 import type { CommentRow, } from '../discussions/rows';
 import { sendPurposeMail, } from '../mail/purposes';
-import { buildNotification, hasRecipients, notify, notifyUser, personLabel, } from '../notifications';
+import { buildNotification, notify, notifyUser, personLabel, } from '../notifications';
 import { COMMENT_TARGETS, replyRecipient, } from './replyRecipient';
 import { getSettings, } from './settings';
 
@@ -73,8 +73,8 @@ async function sendReplyEmail(row: CommentRow,): Promise<void> {
 
 async function notifyStaff(e: DiscussionEvent,): Promise<void> {
     const type = e.type === 'created' ? 'comment_posted' : e.type === 'reported' ? 'comment_reported' : null;
-    // Skip the lookups when nobody receives this alert.
-    if (!type || !await hasRecipients(type,)) return;
+    // Built even without recipients: notify() logs it for the notification digests.
+    if (!type) return;
     const row = e.comment;
     const item = await itemFor(row,);
     const name = await authorName(row,);

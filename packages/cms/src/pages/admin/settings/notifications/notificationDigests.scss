@@ -1,0 +1,155 @@
+@use '../../../../styles/variables' as *;
+
+// Settings → Notifications: the sub tab bar + notification digests.
+// Reuses the social digest look (.analytics-nav, .digest-doc, .digest-card,
+// .digests-table — pages/admin/styles/_social-digests.scss).
+
+.analytics-nav--static {
+  position: static;
+  border-bottom: 0;
+  padding-top: 0;
+}
+
+.notif-digests {
+  &__bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: $spacing-sm $spacing-md;
+    margin-bottom: $spacing-md;
+
+    p { margin: 0; }
+  }
+
+  &__link {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--admin-link, #{$primary-color});
+    font: inherit;
+    cursor: pointer;
+
+    &:hover { text-decoration: underline; }
+  }
+
+  &__urgent {
+    display: inline-block;
+    margin-left: $spacing-xs;
+    padding: 1px 7px;
+    border-radius: $border-radius-full;
+    font-size: $font-size-xs;
+    font-weight: 700;
+    background: $error-bg;
+    color: $error-fg;
+  }
+
+  &__explain { margin: 0; line-height: 1.5; }
+}
+
+.notif-digest {
+  &__toolbar { margin-bottom: $spacing-md; }
+  &__tools-spacer { flex: 1 1 auto; }
+
+  &__headline {
+    margin: 0 0 $spacing-sm;
+    font-size: $font-size-lg;
+    font-weight: 600;
+    line-height: 1.4;
+  }
+
+  &__tools {
+    display: flex;
+    align-items: center;
+    gap: $spacing-xs;
+    margin: $spacing-md 0 $spacing-sm;
+  }
+}
+
+.notif-attention {
+  border-left: 4px solid $error-fg;
+}
+
+.notif-group {
+  &__count {
+    font-weight: 500;
+    color: var(--admin-text-muted, #{$text-light});
+  }
+
+  &__summary {
+    margin: 0;
+    padding: 0 $spacing-md $spacing-sm;
+    font-size: $font-size-sm;
+    color: var(--admin-text-muted, #{$text-light});
+  }
+
+  &__items {
+    margin: 0;
+    padding: 0 $spacing-md $spacing-sm;
+    list-style: none;
+  }
+
+  .digest-card__aside {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+  }
+}
+
+.notif-item {
+  padding: $spacing-sm 0;
+  border-top: 1px solid var(--admin-border, #{$border-color});
+
+  &:first-child { border-top: 0; }
+
+  &__line {
+    display: flex;
+    align-items: baseline;
+    gap: $spacing-sm;
+    line-height: 1.45;
+  }
+
+  &__gist--raw {
+    font-style: italic;
+    color: var(--admin-text-muted, #{$text-light});
+  }
+
+  &__actions {
+    margin: 2px 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: $font-size-sm;
+    font-weight: 600;
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 2px $spacing-sm;
+    margin-top: 2px;
+    font-size: $font-size-xs;
+    color: var(--admin-text-muted, #{$text-light});
+  }
+
+  &__cat { font-weight: 600; }
+  &__open { font-weight: 600; }
+}
+
+.notif-priority {
+  flex: 0 0 auto;
+  padding: 1px 7px;
+  border-radius: $border-radius-full;
+  font-size: $font-size-xs;
+  font-weight: 700;
+
+  &--5 { background: $error-bg; color: $error-fg; }
+  &--4 { background: $warning-bg; color: $warning-fg; }
+}
+
+.notif-digest-settings {
+  &__toggles {
+    display: flex;
+    flex-wrap: wrap;
+    gap: $spacing-sm $spacing-lg;
+  }
+}

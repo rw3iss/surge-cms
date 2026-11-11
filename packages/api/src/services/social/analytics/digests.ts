@@ -27,6 +27,7 @@ import type {
     SocialSeriesPoint,
 } from '@sitesurge/types';
 import { query, } from '../../../db';
+import { addDays, dueSlot as sharedDueSlot, localParts, } from '../../digestSchedule';
 import { NotFoundError, } from '../../../core/errors';
 import { logger, } from '../../../utils/logger';
 import * as ai from '../../ai';
@@ -39,26 +40,10 @@ import { summaryTarget, } from './summary';
 
 const DAY = 86_400_000;
 
-export function addDays(day: string, n: number,): string {
-    return new Date(Date.parse(`${day}T00:00:00Z`,) + n * DAY,).toISOString().slice(0, 10,);
-}
+export { addDays, localParts, } from '../../digestSchedule';
 
 function daysBetween(from: string, to: string,): number {
     return Math.round((Date.parse(`${to}T00:00:00Z`,) - Date.parse(`${from}T00:00:00Z`,)) / DAY,) + 1;
-}
-
-/** Wall-clock parts of `now` in `timeZone`. */
-export function localParts(now: Date, timeZone: string,): { date: string; hour: number; weekday: number; day: number; } {
-    const parts = Object.fromEntries(new Intl.DateTimeFormat('en-US', {
-        timeZone, year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23', weekday: 'short',
-    },).formatToParts(now,).map((p,) => [p.type, p.value,]),);
-    const weekdays = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat',];
-    return {
-        date: `${parts.year}-${parts.month}-${parts.day}`,
-        hour: Number(parts.hour,) % 24,
-        weekday: weekdays.indexOf(parts.weekday,),
-        day: Number(parts.day,),
-    };
 }
 
 /** The period a digest due on `localDate` covers: up to yesterday (local), one day / week / month long. */
@@ -78,18 +63,9 @@ export function previousPeriod(range: { from: string; to: string; },): { from: s
     return { from: addDays(range.from, -len,), to: addDays(range.from, -1,), };
 }
 
-/**
- * Is a scheduled digest due at `now`? Due from the configured hour onwards on
- * the matching day (so a cron that missed the exact hour still catches up the
- * same day); the slot key makes it once per day.
- */
+/** Is a scheduled digest due at `now`? (shared rule: services/digestSchedule.ts) */
 export function dueSlot(d: SocialAnalyticsSettings['digest'], now: Date,): { key: string; localDate: string; } | null {
-    if (!d.enabled) return null;
-    const p = localParts(now, d.timezone,);
-    if (p.hour < d.hour) return null;
-    if (d.frequency === 'weekly' && p.weekday !== d.weekday) return null;
-    if (d.frequency === 'monthly' && p.day !== d.monthDay) return null;
-    return { key: `${d.frequency}:${p.date}`, localDate: p.date, };
+    return sharedDueSlot(d, now,);
 }
 
 /**

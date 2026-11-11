@@ -13,7 +13,7 @@ import { logger, } from '../../utils/logger';
 import { onDiscussionEvent, type DiscussionEvent, } from '../discussions/events';
 import type { CommentRow, } from '../discussions/rows';
 import { sendPurposeMail, } from '../mail/purposes';
-import { buildNotification, hasRecipients, notify, notifyUser, personLabel, } from '../notifications';
+import { buildNotification, notify, notifyUser, personLabel, } from '../notifications';
 import { threadUrl, } from './forum';
 
 const excerpt = (body: string, max: number,): string => {
@@ -75,8 +75,8 @@ async function sendReplyEmails(row: CommentRow,): Promise<void> {
 
 async function notifyStaff(e: DiscussionEvent,): Promise<void> {
     const type = e.type === 'created' && e.comment.is_opening ? 'forum_thread_created' : e.type === 'reported' ? 'forum_reported' : null;
-    // Skip the lookups when nobody receives this alert.
-    if (!type || !await hasRecipients(type,)) return;
+    // Built even without recipients: notify() logs it for the notification digests.
+    if (!type) return;
     const row = e.comment;
     const thread = await threadOf(row.target_id,);
     if (!thread) return;

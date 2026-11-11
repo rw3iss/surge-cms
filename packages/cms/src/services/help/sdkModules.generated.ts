@@ -392,6 +392,58 @@ export const SDK_MODULES: SdkModuleDoc[] = [
                 ]
             },
             {
+                "name": "summaries",
+                "signature": "summaries(entityType: string, ids: string | string[], field?: string): Promise<AiSummary[]>",
+                "summary": "Stored AI summaries of entities (`ids` = one id or several).",
+                "params": [
+                    {
+                        "name": "entityType",
+                        "type": "string",
+                        "optional": false
+                    },
+                    {
+                        "name": "ids",
+                        "type": "string | string[]",
+                        "optional": false
+                    },
+                    {
+                        "name": "field",
+                        "type": "string",
+                        "optional": true
+                    }
+                ],
+                "returns": "Promise<AiSummary[]>",
+                "routes": [
+                    "GET /api/v1/ai/summaries"
+                ]
+            },
+            {
+                "name": "summarize",
+                "signature": "summarize(body: AiSummarizeBody): Promise<AiSummarizeResponse>",
+                "summary": "Summarize an entity's field(s) now — a current summary is reused unless `force`.",
+                "params": [
+                    {
+                        "name": "body",
+                        "type": "AiSummarizeBody",
+                        "optional": false
+                    }
+                ],
+                "returns": "Promise<AiSummarizeResponse>",
+                "routes": [
+                    "POST /api/v1/ai/summaries/summarize"
+                ]
+            },
+            {
+                "name": "summarySources",
+                "signature": "summarySources(): Promise<AiSummarySourceInfo[]>",
+                "summary": "Entity types that can be summarized on demand (`ai.summaries:manage`).",
+                "params": [],
+                "returns": "Promise<AiSummarySourceInfo[]>",
+                "routes": [
+                    "GET /api/v1/ai/summaries/sources"
+                ]
+            },
+            {
                 "name": "updateSettings",
                 "signature": "updateSettings(body: AiSettingsBody): Promise<AiSettings>",
                 "summary": "Update the default provider / Anthropic key + model. `ai:manage`.",
@@ -6033,6 +6085,147 @@ export const SDK_MODULES: SdkModuleDoc[] = [
         ]
     },
     {
+        "namespace": "notificationDigests",
+        "className": "NotificationDigestsModule",
+        "summary": "/notification-digests — AI \"cliff notes\" digests of form submissions, contact messages and other notifications since the previous digest (Settings → Notifications → Digests).",
+        "methods": [
+            {
+                "name": "digest",
+                "signature": "digest(id: string): Promise<NotificationDigestResponse>",
+                "summary": "One digest with its snapshot.",
+                "params": [
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "optional": false
+                    }
+                ],
+                "returns": "Promise<NotificationDigestResponse>",
+                "routes": [
+                    "GET /api/v1/notification-digests/:id"
+                ]
+            },
+            {
+                "name": "emailUrl",
+                "signature": "emailUrl(id: string): string",
+                "summary": "URL of a digest's email rendering (HTML page; staff session).",
+                "params": [
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "optional": false
+                    }
+                ],
+                "returns": "string",
+                "routes": [
+                    "GET /api/v1/notification-digests/:id/email"
+                ]
+            },
+            {
+                "name": "generate",
+                "signature": "generate(body: NotificationDigestCreateBody = {}): Promise<NotificationDigestResponse>",
+                "summary": "Generate a digest now (default: since the previous digest). Returns at once ('generating') — poll `digest(id)`.",
+                "params": [
+                    {
+                        "name": "body",
+                        "type": "NotificationDigestCreateBody",
+                        "optional": true,
+                        "default": "{}"
+                    }
+                ],
+                "returns": "Promise<NotificationDigestResponse>",
+                "routes": [
+                    "POST /api/v1/notification-digests"
+                ]
+            },
+            {
+                "name": "list",
+                "signature": "list(query: NotificationDigestsQuery = {}): Promise<Paginated<NotificationDigestSummary>>",
+                "summary": "Stored digests, newest first (paginated).",
+                "params": [
+                    {
+                        "name": "query",
+                        "type": "NotificationDigestsQuery",
+                        "optional": true,
+                        "default": "{}"
+                    }
+                ],
+                "returns": "Promise<Paginated<NotificationDigestSummary>>",
+                "routes": [
+                    "GET /api/v1/notification-digests"
+                ]
+            },
+            {
+                "name": "nextRange",
+                "signature": "nextRange(): Promise<NotificationDigestNextRangeResponse>",
+                "summary": "The period \"Generate now\" covers by default (since the previous digest) + item counts.",
+                "params": [],
+                "returns": "Promise<NotificationDigestNextRangeResponse>",
+                "routes": [
+                    "GET /api/v1/notification-digests/next-range"
+                ]
+            },
+            {
+                "name": "remove",
+                "signature": "remove(id: string): Promise<{ deleted: true; }>",
+                "summary": "",
+                "params": [
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "optional": false
+                    }
+                ],
+                "returns": "Promise<{ deleted: true; }>",
+                "routes": [
+                    "DELETE /api/v1/notification-digests/:id"
+                ]
+            },
+            {
+                "name": "send",
+                "signature": "send(id: string): Promise<NotificationDigestSendResponse>",
+                "summary": "Email a stored digest to the configured recipients.",
+                "params": [
+                    {
+                        "name": "id",
+                        "type": "string",
+                        "optional": false
+                    }
+                ],
+                "returns": "Promise<NotificationDigestSendResponse>",
+                "routes": [
+                    "POST /api/v1/notification-digests/:id/send"
+                ]
+            },
+            {
+                "name": "settings",
+                "signature": "settings(): Promise<NotificationDigestSettingsResponse>",
+                "summary": "Digest settings: schedule, sources, AI pool, email, retention.",
+                "params": [],
+                "returns": "Promise<NotificationDigestSettingsResponse>",
+                "routes": [
+                    "GET /api/v1/notification-digests/settings"
+                ]
+            },
+            {
+                "name": "updateSettings",
+                "signature": "updateSettings(body: NotificationDigestSettingsBody): Promise<NotificationDigestSettingsResponse>",
+                "summary": "",
+                "params": [
+                    {
+                        "name": "body",
+                        "type": "NotificationDigestSettingsBody",
+                        "optional": false
+                    }
+                ],
+                "returns": "Promise<NotificationDigestSettingsResponse>",
+                "routes": [
+                    "PUT /api/v1/notification-digests/settings"
+                ]
+            }
+        ]
+    },
+    {
         "namespace": "notifications",
         "className": "NotificationsModule",
         "summary": "notifications namespace — the signed-in user's IN-APP notifications + desktop (Web Push) subscriptions (`me*`), and the channel admin (`options`, `sms`, `test` — `notifications:manage`). Per-type channel config is saved with `cms.settings.update({ notifications })`.",
@@ -11554,5 +11747,5 @@ export const SDK_MODULES: SdkModuleDoc[] = [
     }
 ];
 
-export const SDK_MODULE_COUNT = 58;
-export const SDK_METHOD_COUNT = 681;
+export const SDK_MODULE_COUNT = 59;
+export const SDK_METHOD_COUNT = 693;

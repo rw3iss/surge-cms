@@ -6,6 +6,7 @@
 import type { AiResult, AiStatusResponse, } from '@sitesurge/types';
 import * as ai from '../../ai';
 import { failedResult, } from '../../ai/result';
+import { aiTarget, pickAiTarget, type AiTarget, } from '../../ai/target';
 import { overview, posts, resolveRange, } from './read';
 import { getSettings, } from './settings';
 
@@ -79,29 +80,18 @@ export const ANALYTICS_POOL = 'analytics';
 export const NO_SESSION_MESSAGE = 'No AI session is available for the summary. Start the "analytics" pool (or the default pool) in '
     + 'Plugins → Claude Broker → Setup → Start sessions — or add an Anthropic API key in Settings → AI.';
 
-export type Target = { ok: true; opts: { provider: 'broker' | 'anthropic'; pool?: string; }; } | { ok: false; error: string; };
+export type Target = AiTarget;
 
 /**
  * Where the summary runs: the broker's `analytics` pool when it has an attached
  * session, else the broker's default pool, else the Anthropic API when it is
- * set up — else a clear "start a session" error instead of a job that would sit
- * in a queue nobody reads.
+ * set up — else a clear "start a session" error. (The generic rule lives in
+ * services/ai/target.ts.)
  */
 export function pickSummaryTarget(st: AiStatusResponse, preferredPool: string = ANALYTICS_POOL,): Target {
-    const pools = st.broker.reachable ? st.pools : [];
-    const live = (name: string | null | undefined,) => Boolean(name) && pools.some((p,) => p.name === name && p.attached > 0);
-    if (live(preferredPool,)) return { ok: true, opts: { provider: 'broker', pool: preferredPool, }, };
-    if (preferredPool !== ANALYTICS_POOL && live(ANALYTICS_POOL,)) return { ok: true, opts: { provider: 'broker', pool: ANALYTICS_POOL, }, };
-    if (live(st.broker.defaultPool,)) return { ok: true, opts: { provider: 'broker', pool: st.broker.defaultPool!, }, };
-    const anthropic = st.providers.find((p,) => p.key === 'anthropic');
-    if (anthropic?.available) return { ok: true, opts: { provider: 'anthropic', }, };
-    return { ok: false, error: NO_SESSION_MESSAGE, };
+    return pickAiTarget(st, [preferredPool, ANALYTICS_POOL,], NO_SESSION_MESSAGE,);
 }
 
 export async function summaryTarget(preferredPool?: string,): Promise<Target> {
-    try {
-        return pickSummaryTarget(await ai.status(), preferredPool,);
-    } catch (e) {
-        return { ok: false, error: `${NO_SESSION_MESSAGE} (${(e as Error).message})`, };
-    }
+    return aiTarget([preferredPool ?? ANALYTICS_POOL, ANALYTICS_POOL,], NO_SESSION_MESSAGE,);
 }

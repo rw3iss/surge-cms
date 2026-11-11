@@ -7,6 +7,11 @@ import type {
     AiSettings,
     AiSettingsBody,
     AiStatusResponse,
+    AiSummariesQuery,
+    AiSummarizeBody,
+    AiSummarizeResponse,
+    AiSummary,
+    AiSummarySourceInfo,
 } from '@sitesurge/types';
 import { ModuleBase, } from './base';
 
@@ -72,5 +77,21 @@ export class AiModule extends ModuleBase {
     /** Update the default provider / Anthropic key + model. `ai:manage`. */
     updateSettings(body: AiSettingsBody,): Promise<AiSettings> {
         return this.mutate('PUT', '/ai/settings', { body, invalidates: ['ai',], },);
+    }
+
+    /** Entity types that can be summarized on demand (`ai.summaries:manage`). */
+    summarySources(): Promise<AiSummarySourceInfo[]> {
+        return this.get('/ai/summaries/sources', { options: this.fresh, },);
+    }
+
+    /** Stored AI summaries of entities (`ids` = one id or several). */
+    summaries(entityType: string, ids: string | string[], field?: string,): Promise<AiSummary[]> {
+        const query: AiSummariesQuery = { entityType, ids: Array.isArray(ids,) ? ids.join(',',) : ids, ...(field ? { field, } : {}), };
+        return this.get('/ai/summaries', { query: { ...query, }, options: this.fresh, },);
+    }
+
+    /** Summarize an entity's field(s) now — a current summary is reused unless `force`. */
+    summarize(body: AiSummarizeBody,): Promise<AiSummarizeResponse> {
+        return this.mutate('POST', '/ai/summaries/summarize', { body, },);
     }
 }

@@ -42,6 +42,7 @@ import { NotificationsModule, } from './notifications';
 import { GeoModule, } from './geo';
 import { AiModule, } from './ai';
 import { SocialAnalyticsModule, } from './socialAnalytics';
+import { NotificationDigestsModule, } from './notificationDigests';
 import { MailSendModule, } from './mailSend';
 import { PaymentsModule, } from './payments';
 import { SettingsModule, } from './settings';
@@ -104,6 +105,7 @@ export interface CmsModules {
     geo: GeoModule;
     ai: AiModule;
     socialAnalytics: SocialAnalyticsModule;
+    notificationDigests: NotificationDigestsModule;
     mailSend: MailSendModule;
     payments: PaymentsModule;
     settings: SettingsModule;
@@ -172,6 +174,7 @@ export function assembleModules(core: CmsClientCore,): CmsClientCore & CmsModule
     c.geo = new GeoModule(core,);
     c.ai = new AiModule(core,);
     c.socialAnalytics = new SocialAnalyticsModule(core,);
+    c.notificationDigests = new NotificationDigestsModule(core,);
     c.mailSend = new MailSendModule(core,);
     c.payments = new PaymentsModule(core,);
     c.settings = new SettingsModule(core,);
@@ -197,7 +200,7 @@ export {
     UsersModule, MessagesModule, SocialModule, SearchModule, UtilsModule, AuditModule, DashboardModule,
     AuthModule, ApiKeysModule, ConnectionsModule, BlockStylesModule, FontsModule,
     DevModule, HealthModule, SetupModule,
-    MailingListsModule, MailTemplatesModule, RepliesModule, MailArchiveModule, ExportsModule, RolesModule, SubscriptionTiersModule, MembershipApplicationsModule, AffiliatesModule, ContributionsModule, PartnersModule, NotificationsModule, GeoModule, SocialAnalyticsModule, MailSendModule, PaymentsModule,
+    MailingListsModule, MailTemplatesModule, RepliesModule, MailArchiveModule, ExportsModule, RolesModule, SubscriptionTiersModule, MembershipApplicationsModule, AffiliatesModule, ContributionsModule, PartnersModule, NotificationsModule, GeoModule, SocialAnalyticsModule, NotificationDigestsModule, MailSendModule, PaymentsModule,
     SettingsModule, ShopModule, PluginsModule, FeedModule, SitemapModule,
     ComponentsModule,
     EntitiesModule, EntityTypesModule, ContentBlockTemplatesModule,

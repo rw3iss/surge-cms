@@ -1,5 +1,5 @@
-import { A, useParams, } from '@solidjs/router';
-import { Component, createMemo, createResource, createSignal, For, Show, } from 'solid-js';
+import { A, useParams, useSearchParams, } from '@solidjs/router';
+import { Component, createEffect, createMemo, createResource, createSignal, For, Show, } from 'solid-js';
 import { cms, } from '../../services/cmsClient';
 import { useToast, } from '../../components/common/toast';
 import ConfirmModal from '../../components/admin/common/ConfirmModal';
@@ -115,6 +115,20 @@ const FormSubmissions: Component = () => {
     const totalPages = createMemo(() => Math.max(1, Math.ceil(allSubs().length / PAGE_SIZE,),),);
     const pageSubs = createMemo(() => allSubs().slice((page() - 1) * PAGE_SIZE, page() * PAGE_SIZE,),);
     const replies = useReplySummaries('submission', () => pageSubs().map((s: any,) => s.id as string),);
+
+    // `?submission=<id>` (links from notification digests): open that submission once the list is in.
+    const [searchParams,] = useSearchParams<{ submission?: string; }>();
+    let openedFromLink = false;
+    createEffect(() => {
+        const id = searchParams.submission;
+        const list = allSubs();
+        if (!id || openedFromLink || !list.length) return;
+        openedFromLink = true;
+        const i = list.findIndex((x,) => x.id === id);
+        if (i < 0) return;
+        setPage(Math.floor(i / PAGE_SIZE,) + 1,);
+        setViewing({ sub: list[i], index: i + 1, },);
+    },);
 
     const toggle = (id: string,) =>
         setSelected((prev,) => { const n = new Set(prev,); n.has(id,) ? n.delete(id,) : n.add(id,); return n; },);
