@@ -260,9 +260,15 @@ const ConnectionsPanel: Component = () => {
 
         const credentials: Record<string, unknown> = {};
 
+        // A cleared App ID must reach the server: the save MERGES over the stored
+        // credentials, so an omitted key keeps the old value. Clearing the id also
+        // drops its secret (a secret without its app is useless).
+        const hadAppId = Boolean(getConnection(provider,)?.credentials?.appId,);
+        const clearApp = hadAppId && !appId().trim();
         if (isOAuthProvider(provider,)) {
-            if (appId()) credentials.appId = appId();
-            if (appSecret()) credentials.appSecret = appSecret();
+            if (appId().trim()) credentials.appId = appId().trim();
+            if (appSecret().trim()) credentials.appSecret = appSecret().trim();
+            if (clearApp) Object.assign(credentials, { appId: '', appSecret: '', },);
             if (provider === 'tiktok') Object.assign(credentials, tiktokBusinessCredentials(),);
         } else {
             if (accessToken()) credentials.accessToken = accessToken();
@@ -273,6 +279,7 @@ const ConnectionsPanel: Component = () => {
             if (provider === 'youtube') {
                 if (appId().trim()) credentials.appId = appId().trim();
                 if (appSecret().trim()) credentials.appSecret = appSecret().trim();
+                if (clearApp) Object.assign(credentials, { appId: '', appSecret: '', },);
             }
             if (apiSecret()) credentials.apiSecret = apiSecret();
             if (provider === 'rumble') {
