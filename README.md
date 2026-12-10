@@ -89,6 +89,8 @@ The generated `src/index.js` is a one-line `startServer()` you can extend with
 your own routes via `createApp()`. The **`sitesurge` CLI** (`@sitesurge/cli`)
 provides `setup/migrate/seed/doctor/status/start`. See
 **[docs/how-it-works/DEPLOYMENT.md](docs/how-it-works/DEPLOYMENT.md)** for a systemd + nginx production setup.
+For the cheapest way to host a site (free tiers for email, storage, CDN; ~$11/yr
+minimum), see **[docs/how-it-works/HOSTING-COSTS.md](docs/how-it-works/HOSTING-COSTS.md)**.
 
 ### C. Headless — your frontend, our content API
 

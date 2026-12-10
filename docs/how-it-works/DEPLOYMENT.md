@@ -1,5 +1,7 @@
 # Deploying Surge CMS
 
+> What hosting costs and the cheapest option for each service: [HOSTING-COSTS.md](HOSTING-COSTS.md).
+
 The **server** (`@sitesurge/server`, `packages/api`) is one Node process that
 serves the REST API, the SSR/public site, **and** the admin UI (bundled from
 `packages/cms/dist`). You can run it two ways — pick either:
