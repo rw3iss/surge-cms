@@ -380,6 +380,23 @@ npm run format               # dprint fmt --config config/dprint.json           
 npm run docker:up            # docker compose -f config/docker-compose.yml up -d (also docker:down / docker:build)
 ```
 
+## CMS instances (where the code runs)
+
+All instances run code from **github.com/rw3iss/surge-cms** `main`. "Update the clients to the latest CMS code" = make sure `main` is pushed, then run each instance's update path below. Each server has a `~/README.md` handbook. The ssh aliases `rw` and `surge` may not exist on the dev machine — use the IPs.
+
+| Instance | Role | Server | App dir / service / port | DB / Valkey | Update with |
+|---|---|---|---|---|---|
+| **surgemedia.us** | First-class client (production newsroom) | `rw3iss@216.158.233.15` ("surge") | `/var/www/surge-media` (full source) · `surge` · :3001, 2 workers | `surge` / db 3; media on R2, mail via SES | `./deploy/deploy.sh` |
+| **surgecms.ryanweiss.net** | Blank demo; verify here first | `rw3iss@162.35.181.92` ("rw") | `/var/www/surgecms` (full source) · `surgecms` · :3004 | `surgecms` / db 4 | `./deploy/deploy-demo.sh` |
+| **lynnlandes.ryanweiss.net** | Client site (Lynn Landes), staging | `rw3iss@162.35.181.92` ("rw") | `/var/www/lynnlandes` (full source) · `lynnlandes` · :3005, 1 worker | `lynnlandes` / db 9; local uploads | `./deploy/deploy-lynnlandes.sh` |
+| **scale.surgemedia.us** | npm-install demo (Scale platform site) | `rw3iss@216.158.233.15` | `/var/www/scale` (npm consumer) · `scale` · :3010 | `scale` / db 6 | A release (`pnpm release`) + admin **Update & restart**; `deploy/scale/publish-to-scale.sh` only when asked |
+| `surge.ryanweiss.net` | LEGACY npm instance — leave alone | `rw3iss@162.35.181.92` | `/var/www/surge-media` · `surge` · :3003 | `surge` / db 3 | not updated |
+
+- **The full-source deploy scripts** (`deploy.sh`, `deploy-demo.sh`, `deploy-lynnlandes.sh`) rsync the WORKING TREE (not a git checkout), build on the server with pnpm, restart, and health-check. Boot applies pending migrations. They never touch the server's `.env`, `uploads/` or `data/`. Check the delta first (`rsync -azn --itemize-changes` with the same excludes) so a stray dirty file does not ship; deploy from a clean, pushed `main`.
+- **Order:** demo first to verify, then the clients. "Deploy" with no target means surgemedia.us production (standing rule); Scale only when asked.
+- **lynnlandes** will later move to its own production server at `lynnlandes.com` (DB dump + uploads + the same full-source setup). Its generated DB and admin passwords are in `~/.secrets/lynnlandes.env` (0600) on the rw server; the admin is `ryan@ryanweiss.net` (sysadmin).
+- **New client instance on the rw box:** copy the lynnlandes recipe — Postgres role+db (+ pgcrypto, uuid-ossp, pg_trgm), rsync + `CI=true pnpm install && pnpm run build`, `node ../cli/dist/index.js setup --from-env --env-path .env` in `packages/api` (then append `NODE_ENV`, `PORT`, `FRONTEND_URL`, `MAIL_UNSUBSCRIBE_SECRET`, `CLUSTER_WORKERS`), a systemd unit like `lynnlandes.service`, an nginx vhost with the ACME webroot `/var/www/letsencrypt` + `certbot certonly --webroot`, a free port and a free Valkey db (check `valkey-cli INFO keyspace` and the server README), and a `deploy/deploy-<name>.sh` wrapper around `deploy-demo.sh`.
+
 ## Gotchas
 - **Docs layout:** guides/runbooks live in `docs/how-it-works/`; new audits + planning docs go in `docs/plans/` and move to `docs/plans/completed/` once done. **Superpowers skill output goes to `docs/plans/superpowers/plans/` and `docs/plans/superpowers/specs/`** (NOT the skill default `docs/superpowers/`). `docs/API.md` + `docs/api-manifest.json` stay at the docs root — `npm run docs:api` and the cms-client drift check read/write them there. Ops scripts live in `scripts/` (`release.mjs`, `backup-to-r2.sh`) and `deploy/`.
 - **Stale build outputs:** `tsc` never deletes outputs, and Node resolves `./x` to `x.js` BEFORE `x/index.js` — so a source moved into a folder (services/membership.ts → services/membership/) kept its old compiled file live on production for a week. The api/shared/cli `build` scripts first run `scripts/clean-stale-dist.mjs` (removes dist files with no source; not a full wipe, since the running server lazily imports from dist during a deploy).
