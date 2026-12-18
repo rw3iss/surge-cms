@@ -77,13 +77,13 @@ export default function PageTransitionSection(props: {
     };
 
     return (
-        <div class="theme-columns">
-            <div class="theme-section">
+        <div class="theme-section page-transition">
                 <h4 class="theme-section__title">Page Transitions</h4>
                 <p class="theme-section__description">
                     Animate the public site when a visitor moves between pages. The admin is never animated, and visitors
                     who ask their device for reduced motion see no animation.
                 </p>
+                <div class="page-transition__body">
                 <div class="theme-section__fields">
                     <ThemeField label="Animate page changes" sublabel="Public site only">
                         <Toggle checked={s().enabled} onChange={(v,) => set({ enabled: v, },)} label={s().enabled ? 'On' : 'Off'} />
@@ -202,10 +202,9 @@ export default function PageTransitionSection(props: {
                         <Toggle checked={s().reverseOnBack} onChange={(v,) => set({ reverseOnBack: v, },)} />
                     </ThemeField>
                 </div>
-            </div>
 
-            <div class="theme-section">
-                <h4 class="theme-section__title">Preview</h4>
+                <div class="page-transition__preview-col">
+                <div class="page-transition__preview-label">Preview</div>
                 <p class="theme-section__description">
                     Runs the current settings (also when the switch is off). Save to apply them to the site.
                 </p>
@@ -230,7 +229,8 @@ export default function PageTransitionSection(props: {
                         Play Back
                     </button>
                 </div>
-            </div>
+                </div>
+                </div>
         </div>
     );
 }

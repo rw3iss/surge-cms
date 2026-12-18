@@ -495,6 +495,26 @@
 }
 
 // ─── Page Transitions (Settings → Appearance) ───
+// One full-width panel: fields on the left, the live preview on the right
+// (stacked below 1100px). Side-by-side half-width panels were too narrow for
+// the 220px label column plus the controls.
+.page-transition__body {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: $spacing-xl;
+  align-items: start;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.page-transition__preview-label {
+  font-size: $font-size-sm;
+  font-weight: 600;
+  margin-bottom: $spacing-xs;
+}
+
 .page-transition-easing {
   display: flex;
   flex-direction: column;

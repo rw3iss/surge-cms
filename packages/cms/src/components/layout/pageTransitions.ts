@@ -85,6 +85,24 @@ export function usePageTransitions(
             tick();
         },);
 
+    /**
+     * Back/Forward arrive AFTER the browser changed the URL; the router undoes
+     * that (`history.go(-delta)`) before asking us. A retry issued before that
+     * undo lands would race it, so a history move waits for the URL to be back
+     * on `fromPath` first.
+     */
+    const historyRestored = (to: string | number, fromPath: string,) =>
+        typeof to !== 'number'
+            ? Promise.resolve()
+            : new Promise<void>((resolve,) => {
+                const start = Date.now();
+                const tick = () => {
+                    if (window.location.pathname === fromPath || Date.now() - start > 600) { setTimeout(resolve, 0,); return; }
+                    setTimeout(tick, 10,);
+                };
+                tick();
+            },);
+
     useBeforeLeave((e,) => {
         const s = resolved();
         if (!s.enabled || e.defaultPrevented || reducedMotion()) return;
@@ -107,6 +125,7 @@ export function usePageTransitions(
             running = { cancel, };
             try {
                 vt = doc.startViewTransition(async () => {
+                    await historyRestored(e.to, fromPath,);
                     e.retry(true,);
                     await routeSettled(fromPath, VT_WAIT_MS,);
                 },);
@@ -115,14 +134,14 @@ export function usePageTransitions(
                 // A browser that refuses: navigate without the animation.
                 clearRoot();
                 running = null;
-                e.retry(true,);
+                void historyRestored(e.to, fromPath,).then(() => e.retry(true,),);
             }
             return;
         }
 
         // Class fallback: out, swap, in.
         const el = main();
-        if (!el) { e.retry(true,); return; }
+        if (!el) { void historyRestored(e.to, fromPath,).then(() => e.retry(true,),); return; }
         const half = Math.round(s.durationMs / 2,);
         let cancelled = false;
         let released = false;
@@ -141,6 +160,7 @@ export function usePageTransitions(
         void (async () => {
             await sleep(half,);
             if (cancelled) return; // the newer navigation goes ahead instead
+            await historyRestored(e.to, fromPath,);
             release();
             await routeSettled(fromPath, SEQ_WAIT_MS,);
             if (cancelled) return;
