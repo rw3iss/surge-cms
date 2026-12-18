@@ -5,9 +5,10 @@ import FontManagerPanel from '../../appearance/FontManagerPanel';
 import FontSelect from '../../common/FontSelect';
 import { cms, } from '../../../../services/cmsClient';
 import { TYPOGRAPHY_DEFAULTS, } from '@sitesurge/types';
-import type { SiteBreakpoint, } from '@sitesurge/types';
+import type { PageTransitionSettings, SiteBreakpoint, } from '@sitesurge/types';
 import { reloadSiteSettings, } from '../../../../stores/siteSettings';
 import BreakpointsEditor, { POST_HEADER_BANNER_HEIGHT_TOOLTIP, } from './BreakpointsEditor';
+import PageTransitionSection from './PageTransitionSection';
 import SiteColorsPanel from './SiteColorsPanel';
 import ThemeField from './ThemeField';
 
@@ -51,6 +52,9 @@ export default function AppearancePanel() {
     // Responsive breakpoints (managed list, persisted inside site_appearance)
     const [breakpoints, setBreakpoints,] = createSignal<SiteBreakpoint[]>([],);
 
+    // Animation between public pages (persisted inside site_appearance).
+    const [pageTransition, setPageTransition,] = createSignal<PageTransitionSettings | undefined>(undefined,);
+
     const [isDirty, setIsDirty,] = createSignal(false,);
     const [saving, setSaving,] = createSignal(false,);
     const [success, setSuccess,] = createSignal(false,);
@@ -87,6 +91,7 @@ export default function AppearancePanel() {
                 if (d.blockPadding) setBlockPadding(d.blockPadding,);
                 if (d.postHeaderBannerHeight) setPostHeaderBannerHeight(d.postHeaderBannerHeight,);
                 if (Array.isArray(d.breakpoints,)) setBreakpoints(d.breakpoints as SiteBreakpoint[],);
+                if (d.pageTransition) setPageTransition(d.pageTransition as PageTransitionSettings,);
             }
         } catch (e) {
             console.error('Failed to load appearance:', e,);
@@ -131,6 +136,7 @@ export default function AppearancePanel() {
                 // Drop incomplete rows (no name) so a half-added breakpoint
                 // doesn't persist / show up in the block editor dropdown.
                 breakpoints: breakpoints().filter((b,) => b.name.trim()),
+                pageTransition: pageTransition(),
             } as any,);
 
             // Appearance save also touches site_settings.site_appearance,
@@ -550,6 +556,12 @@ export default function AppearancePanel() {
                 </div>
             </div>
             </div>
+
+            {/* ─── Page Transitions (controls | live preview) ─── */}
+            <PageTransitionSection
+                value={pageTransition()}
+                onChange={(v,) => { setPageTransition(v,); markDirty(); }}
+            />
 
             {/* ─── Breakpoints ─── (owns its own grid: 1 col idle, 2 cols editing) */}
             <BreakpointsEditor

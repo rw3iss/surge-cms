@@ -14,6 +14,7 @@ import SubscriptionWall, { isOpenPath, } from '../membership/SubscriptionWall';
 import { useAuth, } from '../../stores/auth';
 import { Footer, } from './Footer';
 import { Header, } from './Header';
+import { usePageTransitions, } from './pageTransitions';
 import type { SiteHeaderSettings, } from './Header';
 import './Layout.scss';
 
@@ -189,6 +190,11 @@ export const Layout: ParentComponent = (props,) => {
         }
     },);
 
+    // Animation between pages (Settings → Appearance → Page Transitions). Off
+    // unless the operator enables it; see ./pageTransitions.ts.
+    let mainRef: HTMLElement | undefined;
+    usePageTransitions(() => appearance()?.pageTransition, () => mainRef,);
+
     const dynamicSiteName = () => settings()?.siteName || DEFAULT_SITE_NAME;
 
     return (
@@ -226,7 +232,7 @@ export const Layout: ParentComponent = (props,) => {
                 gutterWidth={appearance()?.gutterWidth}
             />
 
-            <main class="layout__main">
+            <main ref={(el,) => { mainRef = el; }} class="layout__main">
                 <Show when={walled()} fallback={props.children}>
                     {(access,) => <SubscriptionWall access={access()} />}
                 </Show>

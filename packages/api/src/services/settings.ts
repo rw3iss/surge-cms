@@ -17,8 +17,8 @@
  */
 // Circular with siteAssets (it reads getPublicSettings); safe, both are only
 // called at request time, never during module evaluation.
-import type { SiteSettings, } from '@sitesurge/types';
-import { getSystemPage, } from '@sitesurge/types';
+import type { PageTransitionSettings, SiteSettings, } from '@sitesurge/types';
+import { getSystemPage, normalizePageTransition, } from '@sitesurge/types';
 import { findSystemPageSlugs, } from '../repositories/pages.repo';
 import { config, } from '../config';
 import { query, } from '../db';
@@ -610,7 +610,18 @@ export async function setSiteBranding(value: unknown, ctx: AuditContext,): Promi
     return saved;
 }
 export const getAppearance = () => getKeyed(SITE_APPEARANCE,);
-export const setAppearance = (value: unknown, ctx: AuditContext,) => setKeyed(SITE_APPEARANCE, value, ctx,);
+/** Appearance is stored as sent, except the page transition, which is
+ *  normalized (clamped numbers, known enums, a safe easing) — its values are
+ *  written into a stylesheet on every public page. */
+export const setAppearance = (value: unknown, ctx: AuditContext,) => {
+    if (value && typeof value === 'object' && 'pageTransition' in value) {
+        const v = value as Record<string, unknown>;
+        value = v.pageTransition == null
+            ? v
+            : { ...v, pageTransition: normalizePageTransition(v.pageTransition as PageTransitionSettings,), };
+    }
+    return setKeyed(SITE_APPEARANCE, value, ctx,);
+};
 
 /** Users-feature settings (email-verification requirement + verification
  *  email). Typed getter — read by the register/login flows and the Users

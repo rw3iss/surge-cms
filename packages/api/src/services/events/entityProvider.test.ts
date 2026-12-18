@@ -268,18 +268,18 @@ describe('eventEntityProvider.list — viewer gating', () => {
         expect((call[1] as { filter?: Record<string, unknown>; }).filter,).toEqual({},);
     });
 
-    it('sort by startsAt orders by the NEXT occurrence (a weekly series before a later one-off)', async () => {
+    it('sort by startsAt orders by the NEXT occurrence (a weekly series before a later one-off; the one-off is far in the future so the test does not expire)', async () => {
         levelMock.mockResolvedValue(-1,);
         listMock.mockResolvedValue({
             total: 2,
             items: [
                 { id: 'old-weekly', title: 'Weekly', startsAt: new Date('2026-01-05T15:00:00.000Z',), endsAt: null, allDay: false, recurrenceRule: 'weekly', recurrenceUntil: null, },
-                { id: 'one-off', title: 'One-off', startsAt: new Date('2026-12-01T15:00:00.000Z',), endsAt: null, allDay: false, recurrenceRule: null, recurrenceUntil: null, },
+                { id: 'one-off', title: 'One-off', startsAt: new Date('2099-12-01T15:00:00.000Z',), endsAt: null, allDay: false, recurrenceRule: null, recurrenceUntil: null, },
             ].reverse(),
         },);
         repoMock.findByIds.mockImplementation(async (ids: string[],) => ids.map((id,) => ev({
             id, slug: id, recurrenceRule: id === 'old-weekly' ? 'weekly' : null,
-            startsAt: id === 'old-weekly' ? '2026-01-05T15:00:00.000Z' : '2026-12-01T15:00:00.000Z', endsAt: null,
+            startsAt: id === 'old-weekly' ? '2026-01-05T15:00:00.000Z' : '2099-12-01T15:00:00.000Z', endsAt: null,
         },)),);
         const res = await eventEntityProvider.list!({ sortBy: 'startsAt', sortOrder: 'asc', limit: 10, }, {},);
         expect(res.items.map((r,) => r.id),).toEqual(['old-weekly', 'one-off',],);

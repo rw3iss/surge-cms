@@ -1,3 +1,4 @@
+import type { PageTransitionSettings, } from '../utils/pageTransition';
 export type ContentAccessLevel = 'public' | 'member' | 'patron';
 
 export type PageStatus = 'draft' | 'published' | 'archived';
@@ -416,6 +417,12 @@ export interface AppearanceSettings {
      *  template) can carry per-breakpoint style overrides, rendered as scoped
      *  `@media` rules on the public site + admin preview. */
     breakpoints?: SiteBreakpoint[];
+    /**
+     * Animation between public pages (Settings → Appearance → Page Transitions).
+     * Off unless `enabled`. Read through `normalizePageTransition()`; the CSS is
+     * `pageTransitionCss()` (`utils/pageTransition.ts`).
+     */
+    pageTransition?: PageTransitionSettings;
 }
 
 /**

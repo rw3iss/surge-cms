@@ -19,6 +19,7 @@ export * from './loginRoute';
 export * from './discountMath';
 export * from './markdown';
 export * from './pageTitle';
+export * from './pageTransition';
 export * from './recurrence';
 export * from './roles';
 export * from './scopeCss';

@@ -35,6 +35,20 @@ const appearanceShape = {
     borderRadius: z.string().optional().describe('Corner radius. → --site-radius.',),
     maxContentWidth: z.string().optional().describe('Max content width. → --site-max-width.',),
     blockPadding: z.string().optional().describe('Default block padding. → --site-block-padding.',),
+    pageTransition: z.object({
+        enabled: z.boolean().optional().describe('Animate public page changes.',),
+        effect: z.enum(['fade', 'blur', 'slide', 'zoom', 'wipe',],).optional(),
+        direction: z.enum(['left', 'right', 'up', 'down',],).optional().describe('slide / wipe: where the new page goes (left = it arrives from the right).',),
+        durationMs: z.number().optional().describe('Whole transition, 100–3000 ms.',),
+        easing: z.string().optional().describe('CSS easing: keyword, cubic-bezier(…), steps(…) or linear(…).',),
+        blur: z.number().optional().describe('blur effect: radius in px (0–60).',),
+        distance: z.number().optional().describe('slide effect: % of the screen (0–100; 100 = full push).',),
+        zoom: z.number().optional().describe('zoom effect: scale change in % (0–50).',),
+        fade: z.boolean().optional().describe('Fade while sliding / zooming / wiping.',),
+        mode: z.enum(['overlap', 'sequence',],).optional().describe('overlap = both pages animate together; sequence = out, then in.',),
+        scope: z.enum(['content', 'page',],).optional().describe('content = only <main> animates; page = the whole page.',),
+        reverseOnBack: z.boolean().optional(),
+    },).optional().describe('Animation between public pages (partial: given fields merge into the current ones). See docs/how-it-works/PAGE-TRANSITIONS.md.',),
 };
 
 // Tools carry required-field input shapes, so each `defineTool(...)` returns a
@@ -91,7 +105,10 @@ const tools = [
             // merge the provided fields over the current appearance to give the
             // tool true partial-update semantics.
             const current = await ctx.cms.settings.getAppearance();
-            const merged = { ...current, ...(args as AppearanceSettings), };
+            const patch = args as AppearanceSettings;
+            const merged = { ...current, ...patch, };
+            // Nested: a partial pageTransition merges into the current one.
+            if (patch.pageTransition) merged.pageTransition = { ...(current?.pageTransition ?? {}), ...patch.pageTransition, };
             return ctx.cms.settings.appearance(merged,);
         },
     },),

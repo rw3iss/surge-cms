@@ -493,3 +493,62 @@
     }
   }
 }
+
+// ─── Page Transitions (Settings → Appearance) ───
+.page-transition-easing {
+  display: flex;
+  flex-direction: column;
+  gap: $spacing-xs;
+}
+
+// A small stage that plays the generated transition CSS (prefix `pt-prev`).
+// The pages stack so an Overlap transition can show both at once.
+.page-transition-preview {
+  position: relative;
+  height: 220px;
+  overflow: hidden;
+  border: 1px solid var(--admin-panel-border, #{$border-color});
+  border-radius: $border-radius-md;
+  background: var(--admin-bg-subtle, #{$background-dark});
+
+  &__page {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    gap: $spacing-sm;
+    padding: $spacing-lg;
+
+    &--a { background: $background-dark; color: $text-color; }
+    &--b { background: $secondary-color; color: $background; }
+  }
+
+  &__title {
+    font-size: $font-size-lg;
+    font-weight: 700;
+  }
+
+  &__line {
+    height: 10px;
+    width: 80%;
+    border-radius: 5px;
+    background: currentColor;
+    opacity: 0.25;
+
+    &--short { width: 50%; }
+  }
+
+  &__card {
+    flex: 1;
+    margin-top: $spacing-sm;
+    border-radius: $border-radius-md;
+    background: currentColor;
+    opacity: 0.12;
+  }
+
+  &__actions {
+    display: flex;
+    gap: $spacing-sm;
+    margin-top: $spacing-md;
+  }
+}
